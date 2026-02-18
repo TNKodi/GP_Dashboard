@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Dashboard Widget</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f4f6; }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .tab-active { color: #2563eb; border-bottom: 2px solid #2563eb; }
+    .tab-inactive { color: #64748b; }
+    .tab-inactive:hover { color: #1e293b; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden">
+  <div id="app" class="h-full w-full flex flex-col">
+    <!-- Tabs -->
+    <div class="flex border-b border-slate-200 bg-white px-3 flex-shrink-0">
+      <button onclick="switchTab('overview')" id="tab-overview" class="px-5 py-3 text-sm font-bold transition-all tab-inactive">Overview</button>
+      <button onclick="switchTab('oandm')" id="tab-oandm" class="px-5 py-3 text-sm font-bold transition-all tab-inactive">O & M</button>
+      <button onclick="switchTab('finance')" id="tab-finance" class="px-5 py-3 text-sm font-bold transition-all tab-active">Finance</button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="flex-1 overflow-hidden p-1.5">
+      
+      <!-- OVERVIEW TAB -->
+      <div id="content-overview" class="hidden h-full flex flex-col gap-1.5 overflow-hidden">
+        <!-- KPI Cards Row -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <!-- Asset Status -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Installed Capacity</h4>
+              <div class="text-lg font-bold text-slate-800" id="installedCapacity">520 MW</div>
+            </div>
+            <div class="ml-auto px-2 py-1 rounded-md bg-green-50 text-green-600 text-xs font-bold">+12 MW</div>
+          </div>
+          
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Systems Installed</h4>
+              <div class="text-lg font-bold text-slate-800" id="systemsInstalled">1,275 Units</div>
+            </div>
+            <div class="ml-auto flex items-center gap-1.5 px-2 py-1 rounded-md bg-green-50 text-green-600 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>1,250 Online
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="relative w-10 h-10">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="16" stroke="#f1f5f9" stroke-width="4" fill="transparent"/>
+                <circle cx="20" cy="20" r="16" stroke="#10b981" stroke-width="4" fill="transparent" stroke-dasharray="100.53" stroke-dashoffset="2.01" stroke-linecap="round"/>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-slate-800" id="assetsOnlinePercent">98%</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Assets Online</h4>
+              <div class="text-lg font-bold text-slate-800">98% Online</div>
+            </div>
+            <div class="ml-auto px-2 py-1 rounded-md bg-slate-50 text-slate-500 text-xs font-bold">2% Offline</div>
+          </div>
+        </div>
+
+        <!-- Energy Generation Row -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Daily Energy</h4>
+              <div class="text-lg font-bold text-slate-800" id="dailyEnergy">850,000 kWh</div>
+            </div>
+            <div class="ml-auto px-2 py-1 rounded-md bg-green-50 text-green-600 text-xs font-bold">↑ +5%</div>
+          </div>
+          
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Monthly Energy</h4>
+              <div class="text-lg font-bold text-slate-800" id="monthlyEnergy">25,500 MWh</div>
+            </div>
+            <div class="ml-auto px-2 py-1 rounded-md bg-green-50 text-green-600 text-xs font-bold">↑ +3%</div>
+          </div>
+
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Yearly Energy</h4>
+              <div class="text-lg font-bold text-slate-800" id="yearlyEnergy">306 GWh</div>
+            </div>
+            <div class="ml-auto px-2 py-1 rounded-md bg-green-50 text-green-600 text-xs font-bold">↑ +10%</div>
+          </div>
+        </div>
+
+        <!-- Environmental Impact Row -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">CO₂ Avoided</h4>
+              <div class="text-lg font-bold text-slate-800" id="co2Avoided">15,300 Tons</div>
+            </div>
+            <div class="ml-auto w-6 h-6 rounded-full bg-green-50 flex items-center justify-center text-green-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+            </div>
+          </div>
+          
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">Equivalent Trees</h4>
+              <div class="text-lg font-bold text-slate-800" id="equivalentTrees">765,000 Trees</div>
+            </div>
+            <div class="ml-auto w-6 h-6 rounded-full bg-green-50 flex items-center justify-center text-green-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-[10px] font-bold tracking-wider uppercase">KM Driving Avoided</h4>
+              <div class="text-lg font-bold text-slate-800" id="kmDrivingAvoided">61.2M KM</div>
+            </div>
+            <div class="ml-auto w-6 h-6 rounded-full bg-green-50 flex items-center justify-center text-green-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability & Performance Row -->
+        <div class="flex-1 grid grid-cols-2 gap-1.5 min-h-0">
+          <!-- Availability Donut -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-slate-800 text-sm">Availability</h3>
+              <div class="flex bg-slate-100 p-0.5 rounded gap-0.5">
+                <button onclick="setAvailabilityTimeframe('daily')" id="avail-daily" class="px-2 py-1 text-xs font-bold uppercase rounded bg-white text-blue-600 shadow-sm">Daily</button>
+                <button onclick="setAvailabilityTimeframe('monthly')" id="avail-monthly" class="px-2 py-1 text-xs font-bold uppercase rounded text-slate-400">Monthly</button>
+                <button onclick="setAvailabilityTimeframe('yearly')" id="avail-yearly" class="px-2 py-1 text-xs font-bold uppercase rounded text-slate-400">Yearly</button>
+              </div>
+            </div>
+            <div class="flex-1 flex items-center justify-center relative">
+              <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#f1f5f9" stroke-width="12" fill="transparent"/>
+                <circle id="availability-circle" cx="50" cy="50" r="40" stroke="#16a34a" stroke-width="12" fill="transparent" stroke-dasharray="251.33" stroke-dashoffset="5.03" stroke-linecap="round"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-2xl font-bold text-slate-800" id="availability-value">98%</span>
+                <span class="text-xs font-bold text-slate-400 uppercase">Available</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Ratio Bars -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm overflow-hidden">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">Performance Ratio</h3>
+            <div class="flex-1 overflow-y-auto custom-scrollbar space-y-2" id="performance-list">
+              <!-- Performance items will be generated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O&M TAB -->
+      <div id="content-oandm" class="hidden h-full flex flex-col gap-1.5 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-100 rounded-lg px-4 py-2 flex-shrink-0">
+          <h2 class="text-lg font-bold text-slate-800" id="inverter-name">GP_WCS1098_Inverter_01</h2>
+        </div>
+
+        <!-- Top Section - 50% -->
+        <div class="flex-1 flex gap-1.5 overflow-hidden">
+          <!-- Left Column -->
+          <div class="flex-1 flex flex-col gap-1.5">
+            <!-- Inter Entity Table -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm flex-1 overflow-hidden">
+              <h3 class="font-bold text-slate-800 text-sm mb-2">Inter Entity</h3>
+              <div class="flex-1 overflow-y-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                  <thead class="sticky top-0 bg-white">
+                    <tr class="border-b border-slate-200">
+                      <th class="p-1.5 text-[10px] font-bold text-blue-600 uppercase">Device Name</th>
+                      <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase text-center">Conn</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inter-entity-body">
+                    <!-- Generated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Inverter Status -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm flex-1">
+              <div class="flex items-center justify-center mb-4">
+                <div class="w-24 h-20 bg-slate-100 rounded flex items-center justify-center">
+                  <div class="w-16 h-14 bg-slate-200 rounded border-2 border-slate-300 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 py-2 border-t border-slate-100">
+                <span class="text-sm text-slate-600">Disconnected</span>
+                <span class="ml-auto text-red-500">✕</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                <span class="text-sm text-slate-600">RP</span>
+                <span class="text-sm font-medium text-slate-800" id="rp-value">-0.001 kVar</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                <span class="text-sm text-slate-600">Grid Frequency</span>
+                <span class="text-sm font-medium text-slate-800" id="grid-freq">0.5 Hz</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Column - Power & AC/DC -->
+          <div class="flex-1 flex flex-col gap-1.5">
+            <!-- Power Card -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col items-center justify-center shadow-sm h-[120px]">
+              <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wide mb-1">Active Power</div>
+              <div class="text-center">
+                <span class="text-4xl font-bold text-slate-800" id="active-power">15</span>
+                <span class="text-xl font-medium text-slate-500 ml-1">kW</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-2">
+                Capacity: <span class="font-semibold text-slate-500" id="capacity">50 kW</span>
+              </div>
+            </div>
+
+            <!-- AC Table -->
+            <div class="bg-white rounded-lg border border-slate-200 p-2 shadow-sm">
+              <table class="w-full border-collapse text-xs">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-blue-600">Vab</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="vab">N/A</td>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-blue-600">Ia</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="ia">N/A</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-green-600">Vbc</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="vbc">N/A</td>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-green-600">Ib</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="ib">N/A</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-orange-500">Vca</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="vca">N/A</td>
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-orange-500">Ic</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="ic">N/A</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- DC Table -->
+            <div class="bg-white rounded-lg border border-slate-200 p-2 shadow-sm flex-1 flex flex-col">
+              <div class="text-center mb-2 text-xs font-bold text-slate-600 bg-slate-100 py-1 rounded">DC</div>
+              <table class="w-full h-full border-collapse text-xs flex-1">
+                <tbody class="h-full">
+                  <tr class="h-1/3">
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-cyan-600">Current</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="dc-current">N/A</td>
+                  </tr>
+                  <tr class="h-1/3">
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-cyan-600">Voltage</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="dc-voltage">N/A</td>
+                  </tr>
+                  <tr class="h-1/3">
+                    <td class="border border-slate-200 p-1.5 bg-slate-50 font-medium text-cyan-600">Power</td>
+                    <td class="border border-slate-200 p-1.5 text-center text-slate-500" id="dc-power">N/A</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Column - Stats -->
+          <div class="flex-1 flex flex-col gap-1.5">
+            <!-- Temperature -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex-1 flex flex-col items-center justify-center">
+              <h3 class="font-bold text-slate-800 text-xs mb-2">Temperature</h3>
+              <div class="text-3xl font-bold text-orange-500" id="temperature">42.3 °C</div>
+            </div>
+
+            <!-- Today's Stats -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex-1">
+              <h3 class="font-bold text-slate-800 text-xs mb-2">Today's Stats</h3>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-500">Peak Power</span>
+                  <span class="font-semibold text-cyan-600" id="peak-power">14.8 kW</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-500">Energy</span>
+                  <span class="font-semibold text-green-600" id="today-energy">0.19 MWh</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-500">Run Hours</span>
+                  <span class="font-semibold text-blue-600" id="run-hours">8.5 hrs</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-500">CO₂ Saved</span>
+                  <span class="font-semibold text-emerald-600" id="co2-saved">152 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Efficiency -->
+            <div class="bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex-1">
+              <h3 class="font-bold text-slate-800 text-xs mb-2">Efficiency</h3>
+              <div class="space-y-2">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">Inverter</span>
+                    <span class="font-semibold text-green-600" id="inverter-eff">97.2%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full">
+                    <div id="inverter-eff-bar" class="h-full bg-green-500 rounded-full" style="width: 97.2%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">PR</span>
+                    <span class="font-semibold text-blue-600" id="pr-eff">82.5%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full">
+                    <div id="pr-eff-bar" class="h-full bg-blue-500 rounded-full" style="width: 82.5%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">CUF</span>
+                    <span class="font-semibold text-cyan-600" id="cuf-eff">18.3%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full">
+                    <div id="cuf-eff-bar" class="h-full bg-cyan-500 rounded-full" style="width: 18.3%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generation Column -->
+          <div class="flex-[2] flex flex-col gap-1.5">
+            <div class="bg-white rounded-lg border border-slate-200 px-3 py-2 shadow-sm">
+              <h3 class="font-bold text-slate-800 text-sm text-center mb-2">Generation</h3>
+              <div class="flex gap-4 text-xs">
+                <div class="flex-1">
+                  <span class="text-slate-500">total_generation_daily</span>
+                  <span class="float-right font-bold text-cyan-600" id="daily-gen">16 kWh</span>
+                </div>
+                <div class="flex-1">
+                  <span class="text-slate-500">Current Month</span>
+                  <span class="float-right font-bold text-slate-400" id="monthly-gen">N/A</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex-1 bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex items-center justify-center">
+              <div class="text-slate-400 text-sm">Generation Chart</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Section - 50% -->
+        <div class="flex-1 flex gap-1.5">
+          <!-- String Data Table -->
+          <div class="w-[15%] bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex flex-col overflow-hidden">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">String Data</h3>
+            <div class="flex-1 overflow-y-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-white">
+                  <tr class="border-b border-slate-200">
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">String</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase text-right">Voltage</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase text-right">Current</th>
+                  </tr>
+                </thead>
+                <tbody id="string-data-body">
+                  <!-- Generated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- String Currents -->
+          <div class="w-[25%] bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex flex-col">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">String Currents</h3>
+            <div class="flex-1 flex items-end justify-around gap-1 px-2" id="string-currents-chart">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+
+          <!-- String Voltage -->
+          <div class="w-[25%] bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex flex-col">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">String Voltage</h3>
+            <div class="flex-1 flex items-end justify-around gap-1 px-2" id="string-voltage-chart">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+
+          <!-- Alarms Table -->
+          <div class="flex-1 bg-white rounded-lg border border-slate-200 p-3 shadow-sm flex flex-col overflow-hidden">
+            <div class="flex justify-between items-center mb-2">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-800 text-sm">Alarms</h3>
+                <span class="bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-full" id="active-alarms">2 Active</span>
+              </div>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-white">
+                  <tr class="border-b border-slate-200">
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">Time</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">Originator</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">Type</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">Severity</th>
+                    <th class="p-1.5 text-[10px] font-bold text-slate-500 uppercase">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="alarms-body">
+                  <!-- Generated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINANCE TAB -->
+      <div id="content-finance" class="h-full flex flex-col gap-1.5 overflow-hidden">
+        <!-- Finance Status Overview -->
+        <div class="bg-white rounded-lg border border-slate-200 shadow-sm flex divide-x divide-slate-100">
+          <div class="flex-1 flex items-center gap-4 p-4">
+            <div class="w-12 h-12 rounded-lg bg-blue-50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-xs font-bold tracking-wider uppercase">Total Revenue Billed</h4>
+              <div class="text-xl font-bold text-slate-800" id="revenue-billed">Rs 1,250,000</div>
+            </div>
+            <div class="ml-auto px-2.5 py-1 rounded-md bg-green-50 text-green-600 text-sm font-bold">+Rs 45k</div>
+          </div>
+          <div class="flex-1 flex items-center gap-4 p-4">
+            <div class="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-xs font-bold tracking-wider uppercase">Total Revenue Collected</h4>
+              <div class="text-xl font-bold text-slate-800" id="revenue-collected">Rs 1,100,000</div>
+            </div>
+            <div class="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-green-600 text-sm font-bold">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>88% Eff.
+            </div>
+          </div>
+          <div class="flex-1 flex items-center gap-4 p-4">
+            <div class="w-12 h-12 rounded-lg bg-red-50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+            </div>
+            <div>
+              <h4 class="text-slate-500 text-xs font-bold tracking-wider uppercase">Estimated Revenue Leakage</h4>
+              <div class="text-xl font-bold text-slate-800" id="revenue-leakage">Rs 150,000</div>
+            </div>
+            <div class="ml-auto px-2.5 py-1 rounded-md bg-red-50 text-red-600 text-sm font-bold">12% Leakage</div>
+          </div>
+        </div>
+
+        <!-- Finance Charts Grid -->
+        <div class="flex-1 grid grid-cols-2 grid-rows-2 gap-1.5 min-h-0">
+          <!-- Revenue Billed vs Collected -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">Revenue Billed vs Collected (Daily)</h3>
+            <div class="flex-1 flex items-end gap-1 px-2" id="revenue-chart">
+              <!-- Generated by JS -->
+            </div>
+            <div class="flex justify-center gap-4 mt-2 text-xs">
+              <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-500"></span>Billed</div>
+              <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-500"></span>Collected</div>
+            </div>
+          </div>
+
+          <!-- Time Series Chart -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm">Time Series Chart</h3>
+                <p class="text-xs text-slate-400 font-medium">Realtime - last 1 minute</p>
+              </div>
+            </div>
+            <div class="flex-1 flex items-end justify-around gap-2 px-4" id="waterfall-chart">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+
+          <!-- Financial Loss Breakdown -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">Financial Loss Breakdown</h3>
+            <div class="flex-1 flex items-center">
+              <div class="w-1/2 flex items-center justify-center">
+                <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="35" stroke="#f1f5f9" stroke-width="15" fill="transparent"/>
+                  <circle cx="50" cy="50" r="35" stroke="#1e40af" stroke-width="15" fill="transparent" stroke-dasharray="220" stroke-dashoffset="88"/>
+                  <circle cx="50" cy="50" r="35" stroke="#10b981" stroke-width="15" fill="transparent" stroke-dasharray="220" stroke-dashoffset="154" transform="rotate(216 50 50)"/>
+                  <circle cx="50" cy="50" r="35" stroke="#22c55e" stroke-width="15" fill="transparent" stroke-dasharray="220" stroke-dashoffset="198" transform="rotate(270 50 50)"/>
+                </svg>
+              </div>
+              <div class="w-1/2 flex flex-col gap-3 pl-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-3 h-3 rounded-full bg-[#1e40af]"></div>
+                  <div>
+                    <span class="text-xs text-slate-500 font-bold uppercase">Availability losses</span>
+                    <div class="text-sm text-slate-800 font-bold" id="avail-loss">Rs 90k</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="w-3 h-3 rounded-full bg-[#10b981]"></div>
+                  <div>
+                    <span class="text-xs text-slate-500 font-bold uppercase">Technical losses</span>
+                    <div class="text-sm text-slate-800 font-bold" id="tech-loss">Rs 45k</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="w-3 h-3 rounded-full bg-[#22c55e]"></div>
+                  <div>
+                    <span class="text-xs text-slate-500 font-bold uppercase">Other losses</span>
+                    <div class="text-sm text-slate-800 font-bold" id="other-loss">Rs 15k</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Site-wise Financial Table -->
+          <div class="bg-white rounded-lg border border-slate-200 p-3 flex flex-col shadow-sm overflow-hidden">
+            <h3 class="font-bold text-slate-800 text-sm mb-2">Site-wise Financial Table</h3>
+            <div class="flex-1 overflow-y-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-white">
+                  <tr class="bg-slate-50 border-b border-slate-100">
+                    <th class="p-2 text-xs font-bold text-slate-500 uppercase">Site</th>
+                    <th class="p-2 text-xs font-bold text-slate-500 uppercase text-right">Billed (Rs)</th>
+                    <th class="p-2 text-xs font-bold text-slate-500 uppercase text-right">Collected</th>
+                    <th class="p-2 text-xs font-bold text-slate-500 uppercase text-right">Eff. (%)</th>
+                    <th class="p-2 text-xs font-bold text-slate-500 uppercase text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="site-financials-body">
+                  <!-- Generated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ThingsNode Widget API
+    var self = this;
+
+    // === DATA MODEL ===
+    var widgetData = {
+      // Overview Data
+      overview: {
+        installedCapacity: '520 MW',
+        systemsInstalled: '1,275 Units',
+        systemsOnline: '1,250',
+        assetsOnlinePercent: 98,
+        dailyEnergy: '850,000 kWh',
+        monthlyEnergy: '25,500 MWh',
+        yearlyEnergy: '306 GWh',
+        co2Avoided: '15,300 Tons',
+        equivalentTrees: '765,000 Trees',
+        kmDrivingAvoided: '61.2M KM',
+        availability: { daily: 98, monthly: 95, yearly: 92 }
+      },
+      // O&M Data
+      oandm: {
+        inverterName: 'GP_WCS1098_Inverter_01',
+        activePower: 15,
+        capacity: 50,
+        temperature: 42.3,
+        peakPower: 14.8,
+        todayEnergy: 0.19,
+        runHours: 8.5,
+        co2Saved: 152,
+        inverterEfficiency: 97.2,
+        prEfficiency: 82.5,
+        cufEfficiency: 18.3,
+        dailyGeneration: 16,
+        monthlyGeneration: null,
+        rpValue: -0.001,
+        gridFrequency: 0.5,
+        ac: { vab: null, vbc: null, vca: null, ia: null, ib: null, ic: null },
+        dc: { current: null, voltage: null, power: null },
+        inverters: [
+          { deviceName: 'GP_WCS1098_Inverter_01', connection: 'Offline' },
+          { deviceName: 'GP_WCS1098_Inverter_02', connection: 'Online' },
+          { deviceName: 'GP_WCS1098_Inverter_03', connection: 'Online' }
+        ],
+        stringData: [
+          { name: 'S1', voltage: 680, current: 2.3 },
+          { name: 'S2', voltage: 695, current: 2.1 },
+          { name: 'S3', voltage: 710, current: 1.8 },
+          { name: 'S4', voltage: 685, current: 1.9 },
+          { name: 'S5', voltage: 720, current: 2.2 },
+          { name: 'S6', voltage: 675, current: 1.7 },
+          { name: 'S7', voltage: 705, current: 1.6 },
+          { name: 'S8', voltage: 690, current: 1.5 }
+        ],
+        alarms: [
+          { time: '2026-02-13 09:45', originator: 'WCS1098_Inv_01', type: 'Grid Fault', severity: 'Critical', status: 'Active' },
+          { time: '2026-02-13 08:30', originator: 'WCS1098_Inv_01', type: 'Overtemp', severity: 'Warning', status: 'Active' },
+          { time: '2026-02-12 16:20', originator: 'WCS1098_Inv_01', type: 'DC Low', severity: 'Minor', status: 'Cleared' },
+          { time: '2026-02-12 14:10', originator: 'WCS1098_Inv_01', type: 'Comm Loss', severity: 'Warning', status: 'Cleared' }
+        ]
+      },
+      // Finance Data
+      finance: {
+        revenueBilled: 1250000,
+        revenueCollected: 1100000,
+        revenueLeakage: 150000,
+        availabilityLosses: 90000,
+        technicalLosses: 45000,
+        otherLosses: 15000,
+        siteFinancials: [
+          { site: 'Site 1', billed: '1,250,000', collected: '1,100,000', efficiency: '88.0%', status: 'Active', statusColor: 'blue' },
+          { site: 'Site 2', billed: '1,250,000', collected: '1,240,000', efficiency: '99.2%', status: 'Warning', statusColor: 'green' },
+          { site: 'Site 3', billed: '1,250,000', collected: '1,100,000', efficiency: '88.0%', status: 'Active', statusColor: 'blue' },
+          { site: 'Site 4', billed: '1,250,000', collected: '150,000', efficiency: '12.0%', status: 'Bad', statusColor: 'red' }
+        ]
+      },
+      performanceRatio: [
+        { name: 'CKH1035', value: 94.7, color: '#16a34a' },
+        { name: 'CKL1010', value: 91.2, color: '#16a34a' },
+        { name: 'CKS1022', value: 89.1, color: '#16a34a' },
+        { name: 'CKS1005', value: 88.5, color: '#16a34a' },
+        { name: 'CKH1012', value: 85.4, color: '#16a34a' },
+        { name: 'CMH1015', value: 78.9, color: '#f59e0b' },
+        { name: 'CKL1025', value: 65.8, color: '#f59e0b' },
+        { name: 'CML1003', value: 62.1, color: '#f59e0b' }
+      ]
+    };
+
+    var currentTab = 'finance';
+    var currentAvailability = 'daily';
+
+    // === TAB SWITCHING ===
+    function switchTab(tab) {
+      currentTab = tab;
+      ['overview', 'oandm', 'finance'].forEach(t => {
+        document.getElementById('content-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('tab-active');
+        document.getElementById('tab-' + t).classList.add('tab-inactive');
+      });
+      document.getElementById('content-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('tab-active');
+      document.getElementById('tab-' + tab).classList.remove('tab-inactive');
+    }
+
+    // === AVAILABILITY TIMEFRAME ===
+    function setAvailabilityTimeframe(tf) {
+      currentAvailability = tf;
+      ['daily', 'monthly', 'yearly'].forEach(t => {
+        var btn = document.getElementById('avail-' + t);
+        if (t === tf) {
+          btn.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      var val = widgetData.overview.availability[tf];
+      document.getElementById('availability-value').textContent = val + '%';
+      var offset = 251.33 - (val / 100 * 251.33);
+      document.getElementById('availability-circle').setAttribute('stroke-dashoffset', offset);
+    }
+
+    // === RENDER FUNCTIONS ===
+    function renderPerformanceList() {
+      var container = document.getElementById('performance-list');
+      container.innerHTML = widgetData.performanceRatio.map(item => 
+        '<div class="flex items-center gap-2">' +
+          '<span class="text-xs font-bold text-slate-700 w-16">' + item.name + '</span>' +
+          '<div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">' +
+            '<div class="h-full rounded-full" style="width:' + item.value + '%;background:' + item.color + '"></div>' +
+          '</div>' +
+          '<span class="text-xs font-bold text-slate-600 w-10 text-right">' + item.value + '%</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderInterEntityTable() {
+      var container = document.getElementById('inter-entity-body');
+      container.innerHTML = widgetData.oandm.inverters.map(row => 
+        '<tr class="border-b border-slate-50 hover:bg-slate-50/50">' +
+          '<td class="p-1.5 text-xs font-medium text-slate-700">' + row.deviceName + '</td>' +
+          '<td class="p-1.5 text-center"><span class="inline-block w-2 h-2 rounded-full ' + 
+            (row.connection === 'Online' ? 'bg-green-500' : 'bg-orange-500') + '"></span></td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    function renderStringDataTable() {
+      var container = document.getElementById('string-data-body');
+      container.innerHTML = widgetData.oandm.stringData.map(row => 
+        '<tr class="border-b border-slate-50 hover:bg-slate-50/50">' +
+          '<td class="p-1.5 text-xs font-medium text-slate-700">' + row.name + '</td>' +
+          '<td class="p-1.5 text-xs text-cyan-600 font-semibold text-right">' + row.voltage + ' V</td>' +
+          '<td class="p-1.5 text-xs text-green-600 font-semibold text-right">' + row.current + ' A</td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    function renderStringCurrentsChart() {
+      var container = document.getElementById('string-currents-chart');
+      var maxVal = 2.5;
+      container.innerHTML = widgetData.oandm.stringData.map(row => 
+        '<div class="flex flex-col items-center gap-1 flex-1">' +
+          '<div class="w-full h-full flex items-end justify-center">' +
+            '<div class="w-4 rounded-t" style="height:' + (row.current / maxVal * 100) + '%;background:linear-gradient(to bottom, #3b82f6, #06b6d4)"></div>' +
+          '</div>' +
+          '<span class="text-[10px] text-slate-500">' + row.name.replace('S', '') + '</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderStringVoltageChart() {
+      var container = document.getElementById('string-voltage-chart');
+      var minVal = 600, maxVal = 750;
+      container.innerHTML = widgetData.oandm.stringData.map(row => 
+        '<div class="flex flex-col items-center gap-1 flex-1">' +
+          '<div class="w-full h-full flex items-end justify-center">' +
+            '<div class="w-4 rounded-t" style="height:' + ((row.voltage - minVal) / (maxVal - minVal) * 100) + '%;background:linear-gradient(to bottom, #06b6d4, #22c55e)"></div>' +
+          '</div>' +
+          '<span class="text-[10px] text-slate-500">' + row.name.replace('S', '') + '</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderAlarmsTable() {
+      var container = document.getElementById('alarms-body');
+      container.innerHTML = widgetData.oandm.alarms.map(alarm => {
+        var severityClass = alarm.severity === 'Critical' ? 'bg-red-100 text-red-600' :
+                            alarm.severity === 'Warning' ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600';
+        var statusClass = alarm.status === 'Active' ? 'text-red-500' : 'text-green-500';
+        return '<tr class="border-b border-slate-50 hover:bg-slate-50/50">' +
+          '<td class="p-1.5 text-[10px] text-slate-600">' + alarm.time + '</td>' +
+          '<td class="p-1.5 text-[10px] font-medium text-slate-700">' + alarm.originator + '</td>' +
+          '<td class="p-1.5 text-[10px] text-slate-600">' + alarm.type + '</td>' +
+          '<td class="p-1.5"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ' + severityClass + '">' + alarm.severity + '</span></td>' +
+          '<td class="p-1.5"><span class="text-[10px] font-semibold ' + statusClass + '">' + alarm.status + '</span></td>' +
+        '</tr>';
+      }).join('');
+      var activeCount = widgetData.oandm.alarms.filter(a => a.status === 'Active').length;
+      document.getElementById('active-alarms').textContent = activeCount + ' Active';
+    }
+
+    function renderSiteFinancialsTable() {
+      var container = document.getElementById('site-financials-body');
+      container.innerHTML = widgetData.finance.siteFinancials.map(row => {
+        var statusBg = row.statusColor === 'blue' ? 'bg-blue-500' : 
+                       row.statusColor === 'green' ? 'bg-green-500' : 'bg-red-500';
+        return '<tr class="border-b border-slate-50 hover:bg-slate-50/50">' +
+          '<td class="p-2 text-sm font-bold text-slate-700">' + row.site + '</td>' +
+          '<td class="p-2 text-sm font-medium text-slate-600 text-right">' + row.billed + '</td>' +
+          '<td class="p-2 text-sm font-medium text-slate-600 text-right">' + row.collected + '</td>' +
+          '<td class="p-2 text-sm font-bold text-blue-600 text-right">' + row.efficiency + '</td>' +
+          '<td class="p-2"><div class="flex items-center justify-center gap-1.5">' +
+            '<div class="w-2 h-2 rounded-full ' + statusBg + '"></div>' +
+            '<span class="text-xs font-bold text-slate-600">' + row.status + '</span>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderRevenueChart() {
+      var container = document.getElementById('revenue-chart');
+      var data = Array.from({length: 12}, (_, i) => ({
+        billed: 45000 + Math.random() * 15000,
+        collected: 42000 + Math.random() * 12000
+      }));
+      container.innerHTML = data.map((d, i) => 
+        '<div class="flex flex-col items-center gap-0.5 flex-1">' +
+          '<div class="w-full h-full flex items-end justify-center gap-0.5">' +
+            '<div class="w-2 bg-blue-500 rounded-t" style="height:' + (d.billed / 60000 * 100) + '%"></div>' +
+            '<div class="w-2 bg-green-500 rounded-t" style="height:' + (d.collected / 60000 * 100) + '%"></div>' +
+          '</div>' +
+          '<span class="text-[9px] text-slate-400">' + (i + 1) + '</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderWaterfallChart() {
+      var container = document.getElementById('waterfall-chart');
+      var data = [
+        { value: 161.74, color: '#22c55e' },
+        { value: 161.74, color: '#ef4444' },
+        { value: 134.74, color: '#ef4444' },
+        { value: 107.74, color: '#ef4444' },
+        { value: 80.87, color: '#3b82f6' }
+      ];
+      var maxVal = 202.17;
+      container.innerHTML = data.map(d => 
+        '<div class="flex flex-col items-center gap-1 flex-1">' +
+          '<div class="w-full h-full flex items-end justify-center">' +
+            '<div class="w-10 rounded-t" style="height:' + (d.value / maxVal * 100) + '%;background:' + d.color + '"></div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    // === THINGSNODE API ===
+    self.onDataChanged = function(data) {
+      // Update Overview data
+      if (data.installedCapacity) { widgetData.overview.installedCapacity = data.installedCapacity; document.getElementById('installedCapacity').textContent = data.installedCapacity; }
+      if (data.systemsInstalled) { widgetData.overview.systemsInstalled = data.systemsInstalled; document.getElementById('systemsInstalled').textContent = data.systemsInstalled; }
+      if (data.dailyEnergy) { widgetData.overview.dailyEnergy = data.dailyEnergy; document.getElementById('dailyEnergy').textContent = data.dailyEnergy; }
+      if (data.monthlyEnergy) { widgetData.overview.monthlyEnergy = data.monthlyEnergy; document.getElementById('monthlyEnergy').textContent = data.monthlyEnergy; }
+      if (data.yearlyEnergy) { widgetData.overview.yearlyEnergy = data.yearlyEnergy; document.getElementById('yearlyEnergy').textContent = data.yearlyEnergy; }
+      
+      // Update O&M data
+      if (data.activePower !== undefined) { widgetData.oandm.activePower = data.activePower; document.getElementById('active-power').textContent = data.activePower; }
+      if (data.temperature !== undefined) { widgetData.oandm.temperature = data.temperature; document.getElementById('temperature').textContent = data.temperature.toFixed(1) + ' °C'; }
+      if (data.peakPower !== undefined) { widgetData.oandm.peakPower = data.peakPower; document.getElementById('peak-power').textContent = data.peakPower.toFixed(1) + ' kW'; }
+      if (data.todayEnergy !== undefined) { widgetData.oandm.todayEnergy = data.todayEnergy; document.getElementById('today-energy').textContent = data.todayEnergy.toFixed(2) + ' MWh'; }
+      if (data.runHours !== undefined) { widgetData.oandm.runHours = data.runHours; document.getElementById('run-hours').textContent = data.runHours.toFixed(1) + ' hrs'; }
+      if (data.inverterEfficiency !== undefined) { 
+        widgetData.oandm.inverterEfficiency = data.inverterEfficiency; 
+        document.getElementById('inverter-eff').textContent = data.inverterEfficiency.toFixed(1) + '%';
+        document.getElementById('inverter-eff-bar').style.width = data.inverterEfficiency + '%';
+      }
+      if (data.prEfficiency !== undefined) { 
+        widgetData.oandm.prEfficiency = data.prEfficiency; 
+        document.getElementById('pr-eff').textContent = data.prEfficiency.toFixed(1) + '%';
+        document.getElementById('pr-eff-bar').style.width = data.prEfficiency + '%';
+      }
+      if (data.cufEfficiency !== undefined) { 
+        widgetData.oandm.cufEfficiency = data.cufEfficiency; 
+        document.getElementById('cuf-eff').textContent = data.cufEfficiency.toFixed(1) + '%';
+        document.getElementById('cuf-eff-bar').style.width = data.cufEfficiency + '%';
+      }
+      
+      // Update Finance data
+      if (data.revenueBilled !== undefined) { widgetData.finance.revenueBilled = data.revenueBilled; document.getElementById('revenue-billed').textContent = 'Rs ' + data.revenueBilled.toLocaleString(); }
+      if (data.revenueCollected !== undefined) { widgetData.finance.revenueCollected = data.revenueCollected; document.getElementById('revenue-collected').textContent = 'Rs ' + data.revenueCollected.toLocaleString(); }
+      if (data.revenueLeakage !== undefined) { widgetData.finance.revenueLeakage = data.revenueLeakage; document.getElementById('revenue-leakage').textContent = 'Rs ' + data.revenueLeakage.toLocaleString(); }
+      
+      // Update string data
+      if (data.stringData) { widgetData.oandm.stringData = data.stringData; renderStringDataTable(); renderStringCurrentsChart(); renderStringVoltageChart(); }
+      
+      // Update alarms
+      if (data.alarms) { widgetData.oandm.alarms = data.alarms; renderAlarmsTable(); }
+      
+      // Update inverters
+      if (data.inverters) { widgetData.oandm.inverters = data.inverters; renderInterEntityTable(); }
+    };
+
+    self.onResize = function() {
+      // Handle resize if needed
+    };
+
+    // === INITIALIZATION ===
+    function init() {
+      switchTab('finance');
+      renderPerformanceList();
+      renderInterEntityTable();
+      renderStringDataTable();
+      renderStringCurrentsChart();
+      renderStringVoltageChart();
+      renderAlarmsTable();
+      renderSiteFinancialsTable();
+      renderRevenueChart();
+      renderWaterfallChart();
+    }
+
+    // Run initialization
+    document.addEventListener('DOMContentLoaded', init);
+
+    // Expose for external access
+    window.widgetData = widgetData;
+    window.switchTab = switchTab;
+    window.setAvailabilityTimeframe = setAvailabilityTimeframe;
+  </script>
+</body>
+</html>
